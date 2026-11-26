@@ -10,20 +10,30 @@ import os
 ENTRY = "You said everything on the table was mine except the glass, and I heard that as a schedule."
 
 
+def check_gate(text: str) -> None:
+    """Gate: UTF-8 text of 1-200 characters, not whitespace-only.
+
+    The judge brief also requires exactly one sentence, so guard that too:
+    a single full stop, at the end, and no apology markers.
+    """
+    assert 1 <= len(text) <= 200
+    assert text.strip()
+    assert text.count(".") == 1 and text.endswith(".")
+    lowered = text.lower()
+    for banned in ("sorry", "apolog", "my fault", "i didn't mean"):
+        assert banned not in lowered
+
+
 def main() -> None:
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, "entry.txt")
     with open(path, "w", encoding="utf-8") as fh:
         fh.write(ENTRY)
-    # Self-check against the gate: UTF-8, 1-200 chars, not whitespace-only,
-    # and exactly one sentence.
     with open(path, encoding="utf-8") as fh:
         written = fh.read()
     assert written == ENTRY
-    assert 1 <= len(written) <= 200
-    assert written.strip()
-    assert written.count(".") == 1 and written.endswith(".")
+    check_gate(written)
 
 
 if __name__ == "__main__":
